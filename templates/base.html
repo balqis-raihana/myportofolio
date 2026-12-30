@@ -61,6 +61,31 @@
             <span aria-hidden="true">&#8593;</span>
         </button>
 
+        <!-- Command Palette (Ctrl+K / Cmd+K) -->
+        <div id="commandPalette" class="cmd-palette hide" role="dialog" aria-modal="true" aria-label="Quick navigation">
+            <div class="cmd-palette__backdrop" data-cmd-close></div>
+            <div class="cmd-palette__box">
+                <div class="cmd-palette__header">
+                    <input type="text" id="cmdPaletteInput" class="cmd-palette__input" placeholder="Type a command or jump to..." autocomplete="off" aria-label="Command palette search">
+                    <kbd class="cmd-kbd">ESC</kbd>
+                </div>
+                <ul id="cmdPaletteList" class="cmd-palette__list">
+                    <li class="cmd-item active" data-cmd-url="{% url 'main:show_main' %}"><span>Go to Profile</span><kbd>Page</kbd></li>
+                    <li class="cmd-item" data-cmd-url="{% url 'main:show_experience' %}"><span>Go to Experience</span><kbd>Page</kbd></li>
+                    <li class="cmd-item" data-cmd-url="{% url 'main:show_coursework' %}"><span>Go to Coursework</span><kbd>Page</kbd></li>
+                    <li class="cmd-item" data-cmd-copy="balqis.raihana@ui.ac.id" data-cmd-label="Email"><span>Copy Email Address</span><kbd>Copy</kbd></li>
+                    <li class="cmd-item" data-cmd-action="top"><span>Scroll to Top</span><kbd>Action</kbd></li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Image Lightbox -->
+        <div id="imageLightbox" class="lightbox hide" role="dialog" aria-modal="true" aria-label="Image preview">
+            <button type="button" class="lightbox__close" aria-label="Close preview">&times;</button>
+            <img id="lightboxImg" class="lightbox__img" src="" alt="">
+            <p id="lightboxCaption" class="lightbox__caption"></p>
+        </div>
+
         <footer class="site-footer">
             <div class="container">
                 <p>&copy; 2026 {{ name }}. Fakultas Ilmu Komputer, Universitas Indonesia.</p>
@@ -183,6 +208,103 @@
                         navItem.querySelector('.nav-dropdown-toggle')?.setAttribute('aria-expanded', 'false');
                     }
                 });
+
+                // 8. Command Palette (Ctrl+K / Cmd+K)
+                const cmdPalette = document.getElementById('commandPalette');
+                const cmdInput = document.getElementById('cmdPaletteInput');
+                const cmdItems = Array.from(document.querySelectorAll('#cmdPaletteList .cmd-item'));
+
+                if (cmdPalette && cmdInput) {
+                    const openCmd = () => {
+                        cmdPalette.classList.remove('hide');
+                        cmdInput.value = '';
+                        filterCmd('');
+                        setTimeout(() => cmdInput.focus(), 20);
+                    };
+                    const closeCmd = () => cmdPalette.classList.add('hide');
+
+                    const filterCmd = (query) => {
+                        const q = query.trim().toLowerCase();
+                        let firstVisible = null;
+                        cmdItems.forEach((item) => {
+                            const match = item.textContent.toLowerCase().includes(q);
+                            item.classList.toggle('hide', !match);
+                            item.classList.remove('active');
+                            if (match && !firstVisible) firstVisible = item;
+                        });
+                        if (firstVisible) firstVisible.classList.add('active');
+                    };
+
+                    const executeCmd = (item) => {
+                        if (!item) return;
+                        closeCmd();
+                        if (item.dataset.cmdUrl) {
+                            window.location.href = item.dataset.cmdUrl;
+                        } else if (item.dataset.cmdCopy) {
+                            navigator.clipboard?.writeText(item.dataset.cmdCopy);
+                            if (typeof showToast === 'function') {
+                                showToast('Copied to Clipboard!', `${item.dataset.cmdLabel} copied to clipboard.`, 'success', 2500);
+                            }
+                        } else if (item.dataset.cmdAction === 'top') {
+                            window.scrollTo({ top: 0, behavior: 'smooth' });
+                        }
+                    };
+
+                    document.addEventListener('keydown', (e) => {
+                        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+                            e.preventDefault();
+                            cmdPalette.classList.contains('hide') ? openCmd() : closeCmd();
+                        } else if (e.key === 'Escape' && !cmdPalette.classList.contains('hide')) {
+                            closeCmd();
+                        }
+                    });
+
+                    cmdInput.addEventListener('input', (e) => filterCmd(e.target.value));
+                    cmdInput.addEventListener('keydown', (e) => {
+                        const visible = cmdItems.filter((i) => !i.classList.contains('hide'));
+                        const idx = visible.findIndex((i) => i.classList.contains('active'));
+                        if (e.key === 'ArrowDown' && visible.length) {
+                            e.preventDefault();
+                            visible[idx]?.classList.remove('active');
+                            visible[(idx + 1) % visible.length].classList.add('active');
+                        } else if (e.key === 'ArrowUp' && visible.length) {
+                            e.preventDefault();
+                            visible[idx]?.classList.remove('active');
+                            visible[(idx - 1 + visible.length) % visible.length].classList.add('active');
+                        } else if (e.key === 'Enter' && visible[idx]) {
+                            e.preventDefault();
+                            executeCmd(visible[idx]);
+                        }
+                    });
+
+                    cmdPalette.addEventListener('click', (e) => {
+                        if (e.target.hasAttribute('data-cmd-close')) closeCmd();
+                        const item = e.target.closest('.cmd-item');
+                        if (item) executeCmd(item);
+                    });
+                }
+
+                // 9. Image Lightbox for Gallery Images
+                const lightbox = document.getElementById('imageLightbox');
+                const lightboxImg = document.getElementById('lightboxImg');
+                const lightboxCaption = document.getElementById('lightboxCaption');
+                if (lightbox && lightboxImg) {
+                    const closeLightbox = () => lightbox.classList.add('hide');
+                    document.addEventListener('click', (e) => {
+                        const img = e.target.closest('.gallery-img');
+                        if (img) {
+                            lightboxImg.src = img.src;
+                            lightboxImg.alt = img.alt;
+                            lightboxCaption.textContent = img.alt || '';
+                            lightbox.classList.remove('hide');
+                        } else if (e.target === lightbox || e.target.closest('.lightbox__close')) {
+                            closeLightbox();
+                        }
+                    });
+                    document.addEventListener('keydown', (e) => {
+                        if (e.key === 'Escape' && !lightbox.classList.contains('hide')) closeLightbox();
+                    });
+                }
 
                 // 7. Global Copy-to-Clipboard Handler [data-copy]
                 document.addEventListener('click', async (e) => {

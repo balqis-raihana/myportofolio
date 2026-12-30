@@ -20,15 +20,6 @@
                 <p class="bio">{{ bio }}</p>
                 <dl class="meta-list">
                     <div class="meta-row">
-                        <dt>NPM</dt>
-                        <dd>
-                            <span class="copyable-badge" data-copy="{{ npm }}" data-copy-label="NPM"
-                                title="Click to copy NPM">
-                                {{ npm }} <span class="copy-icon" aria-hidden="true">&#x2398;</span>
-                            </span>
-                        </dd>
-                    </div>
-                    <div class="meta-row">
                         <dt>Program</dt>
                         <dd>{{ study_program }}</dd>
                     </div>
@@ -85,4 +76,36 @@
         </div>
     </section>
 </main>
+
+<div class="section-nav-dots" aria-label="Section navigation">
+    <button type="button" class="section-nav-dot active" data-target="profile" title="Profile"></button>
+    <button type="button" class="section-nav-dot" data-target="education" title="Education"></button>
+    <button type="button" class="section-nav-dot" data-target="interests" title="Interests"></button>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const dots = document.querySelectorAll('.section-nav-dot');
+        const sections = ['profile', 'education', 'interests']
+            .map((id) => document.getElementById(id))
+            .filter(Boolean);
+
+        dots.forEach((dot) => {
+            dot.addEventListener('click', () => {
+                document.getElementById(dot.dataset.target)?.scrollIntoView({ behavior: 'smooth' });
+            });
+        });
+
+        if ('IntersectionObserver' in window && sections.length) {
+            const sectionObserver = new IntersectionObserver((entries) => {
+                entries.forEach((entry) => {
+                    if (entry.isIntersecting) {
+                        dots.forEach((d) => d.classList.toggle('active', d.dataset.target === entry.target.id));
+                    }
+                });
+            }, { threshold: 0.35 });
+            sections.forEach((sec) => sectionObserver.observe(sec));
+        }
+    });
+</script>
 {% endblock content %}

@@ -67,6 +67,9 @@
                 <p>No coursework added yet.</p>
             </div>
 
+            <!-- Result Counter -->
+            <p id="coursework-result-count" class="result-count hide"></p>
+
             <!-- Grid Container via AJAX -->
             <div id="coursework-grid" class="coursework-grid"></div>
         </div>
@@ -242,6 +245,12 @@
 
             if (!response.ok) throw new Error(`HTTP ${response.status}`);
             const data = await response.json();
+
+            const cwCountEl = document.getElementById('coursework-result-count');
+            if (cwCountEl) {
+                cwCountEl.textContent = `Showing ${data.length} course${data.length === 1 ? '' : 's'}`;
+                cwCountEl.classList.toggle('hide', data.length === 0);
+            }
 
             if (data.length === 0) {
                 displayCourseworkSection({ showEmpty: true });

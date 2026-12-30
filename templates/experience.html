@@ -65,6 +65,9 @@
                 <p>No experiences added or found yet.</p>
             </div>
 
+            <!-- Result Counter -->
+            <p id="experience-result-count" class="result-count hide"></p>
+
             <!-- Container Timeline Vertikal via AJAX -->
             <div id="grid" class="timeline hide"></div>
         </div>
@@ -188,6 +191,12 @@
 
             if (!response.ok) throw new Error(`HTTP ${response.status}`);
             const projects = await response.json();
+
+            const countEl = document.getElementById('experience-result-count');
+            if (countEl) {
+                countEl.textContent = `Showing ${projects.length} experience${projects.length === 1 ? '' : 's'}`;
+                countEl.classList.toggle('hide', projects.length === 0);
+            }
 
             gridContainer.replaceChildren(...projects.map(buildProjectCardElement));
             displayPageSection({ showGrid: projects.length > 0, showEmpty: projects.length === 0 });

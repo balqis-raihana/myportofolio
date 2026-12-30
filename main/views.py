@@ -72,7 +72,7 @@ def show_main(request):
     context = {
         "name": "Balqis Raihana",
         "npm": "2506625981",
-        "study_program": "S1 Sistem Informasi",
+        "study_program": "Information Systems (Undergraduate)",
         "bio": (
             """A highly flexible generalist who enjoys taking on different kinds of work, especially 
             roles that involve organizing, coordinating, and solving day-to-day problems. I enjoy being 
