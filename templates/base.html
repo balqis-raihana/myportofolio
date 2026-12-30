@@ -7,14 +7,17 @@
         <link rel="icon" type="image/png" href="/static/img/qis.png">
         <link rel="preconnect" href="https://fonts.googleapis.com">
         <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-        <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
-        <link rel="stylesheet" href="{% static 'css/style.css' %}?v=2.1">
+        <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=JetBrains+Mono:wght@400;500;600&family=Cabinet+Grotesk:wght@700;800;900&display=swap" rel="stylesheet">
+        <link rel="stylesheet" href="{% static 'css/style.css' %}?v=2.2">
         {% block meta %} {% endblock meta %}
     </head>
         
     <body>
         <div class="ambient-glow"></div>
         <div class="abyss-mesh"></div>
+
+        <!-- Scroll / Reading Progress Bar -->
+        <div id="scrollProgressBar" class="scroll-progress-bar" aria-hidden="true"></div>
 
         <!-- Floating Toast Notifications -->
         {% if messages %}
@@ -46,13 +49,6 @@
                             {% endfor %}
                         </ul>
                     </span>
-                    {% if user.is_authenticated %}
-                        <span class="nav-user">{{ user.username }}</span>
-                        <a href="{% url 'main:logout' %}">Logout</a>
-                    {% else %}
-                        <a href="{% url 'main:login' %}" class="{% if request.resolver_match.url_name == 'login' %}active{% endif %}">Login</a>
-                        <a href="{% url 'main:register' %}" class="{% if request.resolver_match.url_name == 'register' %}active{% endif %}">Register</a>
-                    {% endif %}
                 </nav>
             </div>
         </header>
@@ -137,6 +133,98 @@
                         setTimeout(dismissToast, 4500);
                     });
                 }
+
+                // 5. Scroll / Reading Progress Bar
+                const scrollBar = document.getElementById('scrollProgressBar');
+                if (scrollBar) {
+                    const updateScrollBar = () => {
+                        const totalScroll = document.documentElement.scrollTop || document.body.scrollTop;
+                        const windowHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+                        if (windowHeight > 0) {
+                            const scrollPct = (totalScroll / windowHeight) * 100;
+                            scrollBar.style.width = `${Math.min(100, Math.max(0, scrollPct))}%`;
+                        } else {
+                            scrollBar.style.width = '0%';
+                        }
+                    };
+                    window.addEventListener('scroll', updateScrollBar, { passive: true });
+                    window.addEventListener('resize', updateScrollBar, { passive: true });
+                    updateScrollBar();
+                }
+
+                // 6. Scroll-Reveal Animation (IntersectionObserver)
+                const revealTargets = document.querySelectorAll('.timeline-item, .interest-item, .course-card');
+                if ('IntersectionObserver' in window && revealTargets.length > 0) {
+                    const revealObserver = new IntersectionObserver((entries, observer) => {
+                        entries.forEach((entry) => {
+                            if (entry.isIntersecting) {
+                                entry.target.classList.add('is-revealed');
+                                observer.unobserve(entry.target);
+                            }
+                        });
+                    }, { threshold: 0.12, rootMargin: '0px 0px -30px 0px' });
+
+                    revealTargets.forEach((el) => {
+                        el.classList.add('reveal-on-scroll');
+                        revealObserver.observe(el);
+                    });
+                }
+
+                // 7. Keyboard Shortcuts ('/' to focus search, 'Escape' to close dropdown)
+                document.addEventListener('keydown', (e) => {
+                    if (e.key === '/' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) {
+                        const searchEl = document.querySelector('input[type="search"]');
+                        if (searchEl) {
+                            e.preventDefault();
+                            searchEl.focus();
+                        }
+                    } else if (e.key === 'Escape' && navItem?.classList.contains('is-open')) {
+                        navItem.classList.remove('is-open');
+                        navItem.querySelector('.nav-dropdown-toggle')?.setAttribute('aria-expanded', 'false');
+                    }
+                });
+
+                // 7. Global Copy-to-Clipboard Handler [data-copy]
+                document.addEventListener('click', async (e) => {
+                    const copyTrigger = e.target.closest('[data-copy]');
+                    if (!copyTrigger) return;
+                    e.preventDefault();
+                    const textToCopy = copyTrigger.getAttribute('data-copy');
+                    const label = copyTrigger.getAttribute('data-copy-label') || textToCopy;
+                    if (!textToCopy) return;
+
+                    try {
+                        if (navigator.clipboard && window.isSecureContext) {
+                            await navigator.clipboard.writeText(textToCopy);
+                        } else {
+                            const tempInput = document.createElement('textarea');
+                            tempInput.value = textToCopy;
+                            tempInput.style.position = 'fixed';
+                            tempInput.style.opacity = '0';
+                            document.body.appendChild(tempInput);
+                            tempInput.focus();
+                            tempInput.select();
+                            document.execCommand('copy');
+                            document.body.removeChild(tempInput);
+                        }
+
+                        // Visual feedback on button
+                        const origHtml = copyTrigger.innerHTML;
+                        copyTrigger.classList.add('copy-success');
+                        setTimeout(() => {
+                            copyTrigger.classList.remove('copy-success');
+                        }, 1800);
+
+                        if (typeof showToast === 'function') {
+                            showToast('Copied to Clipboard!', `${label} copied to clipboard.`, 'success', 2500);
+                        }
+                    } catch (err) {
+                        console.error('Clipboard copy failed:', err);
+                        if (typeof showToast === 'function') {
+                            showToast('Copy Failed', 'Failed to copy to clipboard.', 'error', 2500);
+                        }
+                    }
+                });
             });
         </script>
         {% include 'components/toast.html' %}

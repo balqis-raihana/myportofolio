@@ -54,12 +54,12 @@
 
             <!-- Loading State -->
             <div id="coursework-loading" class="empty-state hide">
-                <p>Memuat data coursework...</p>
+                <p>Loading coursework...</p>
             </div>
 
             <!-- Error State -->
             <div id="coursework-error" class="empty-state hide">
-                <p>Gagal memuat data coursework. Silakan coba lagi.</p>
+                <p>Failed to load coursework. Please try again.</p>
             </div>
 
             <!-- Empty State -->
@@ -202,32 +202,23 @@
                     data-journal="${escapeHtml(cw.journal || '')}">Edit</button>
         ` : '';
 
-        const starHtml = IS_AUTHENTICATED ? `
-            <button type="button" class="button button-star${cw.is_starred ? ' is-starred' : ''}" data-action="star" data-id="${escapeHtml(cw.id)}" title="${escapeHtml(cw.starred_by_names)}">
-                <span aria-hidden="true">★</span> ${cw.is_starred ? 'Unstar' : 'Star'}
-                <span class="star-count">${cw.star_count}</span>
-            </button>
-        ` : `
-            <a href="{% url 'main:login' %}" class="button button-star">
-                <span aria-hidden="true">★</span> Login to star (${cw.star_count})
-            </a>
-        `;
+        const actionsHtml = (editHtml || deleteHtml) ? `
+                <div class="coursework-card-actions" style="margin-top:1rem; display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+                    ${editHtml}
+                    ${deleteHtml}
+                </div>` : '';
 
         cardWrapper.innerHTML = `
             <article class="course-card">
                 <a href="${detailUrl}" class="course-card-link-inner" style="display:block; text-decoration:none; color:inherit;">
                     <div style="display:flex; justify-content:space-between; align-items:center;">
                         <span class="course-tag">${escapeHtml(cw.category)}</span>
-                        <span class="course-credits" style="font-size:0.8rem; color:var(--text-muted);">${escapeHtml(cw.credits)} SKS</span>
+                        <span class="course-credits" style="font-size:0.8rem; color:var(--text-muted);">${escapeHtml(cw.credits)} Credits</span>
                     </div>
                     <h2 class="course-name" style="margin-top:0.5rem;">${escapeHtml(cw.name)}</h2>
                     <p class="course-desc">${escapeHtml(cw.description)}</p>
                 </a>
-                <div class="coursework-card-actions" style="margin-top:1rem; display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
-                    ${starHtml}
-                    ${editHtml}
-                    ${deleteHtml}
-                </div>
+                ${actionsHtml}
             </article>
         `;
         return cardWrapper;

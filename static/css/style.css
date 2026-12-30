@@ -25,8 +25,8 @@
     --neon-yellow-glow: rgba(248, 231, 28, 0.45);
     --radius: 6px;
     --radius-pill: 9999px;
-    --font-display: "Syne", "Space Grotesk", sans-serif;
-    --font-sans: "Space Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --font-display: "Cabinet Grotesk", "Plus Jakarta Sans", sans-serif;
+    --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
     --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
@@ -98,8 +98,9 @@ h1, h3, .brand {
 }
 
 h2 {
-    font-family: "Space Grotesk", -apple-system, sans-serif;
+    font-family: var(--font-display);
     color: var(--neon-yellow);
+    font-weight: 700;
 }
 
 .container {
@@ -151,6 +152,23 @@ section {
 
 
 /* ==========================================================================
+   SCROLL / READING PROGRESS BAR
+   ========================================================================== */
+
+.scroll-progress-bar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 0%;
+    height: 3px;
+    background: linear-gradient(90deg, var(--accent) 0%, var(--neon-yellow) 100%);
+    box-shadow: 0 0 10px rgba(0, 240, 255, 0.6), 0 0 4px rgba(248, 231, 28, 0.8);
+    z-index: 9999;
+    transition: width 0.08s linear;
+    pointer-events: none;
+}
+
+/* ==========================================================================
    HEADER & NAVIGATION
    ========================================================================== */
 
@@ -176,13 +194,19 @@ section {
     padding: 0.85rem 1.5rem;
 }
 
+.brand-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
 .brand {
     font-family: var(--font-display);
     font-size: 1.35rem;
-    font-weight: 700;
+    font-weight: 800;
     color: var(--neon-yellow);
     text-decoration: none;
-    letter-spacing: -0.01em;
+    letter-spacing: -0.02em;
     position: relative;
     transition: all 0.25s ease;
     text-shadow: 0 0 16px rgba(248, 231, 28, 0.2);
@@ -191,6 +215,79 @@ section {
 .brand:hover {
     color: #fff;
     text-shadow: 0 0 20px var(--neon-yellow-glow);
+}
+
+/* Live Jakarta Status Pill */
+.live-status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    background: rgba(14, 23, 34, 0.7);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-pill);
+    padding: 0.2rem 0.65rem;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    backdrop-filter: blur(8px);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.live-status-pill:hover {
+    border-color: rgba(0, 240, 255, 0.3);
+    box-shadow: 0 0 10px rgba(0, 240, 255, 0.12);
+}
+
+.status-pulse-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #00ff88;
+    box-shadow: 0 0 8px #00ff88;
+    position: relative;
+    flex-shrink: 0;
+}
+
+.status-pulse-dot::after {
+    content: "";
+    position: absolute;
+    inset: -3px;
+    border-radius: 50%;
+    border: 1px solid #00ff88;
+    opacity: 0.7;
+    animation: statusPulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+@keyframes statusPulse {
+    0%, 100% {
+        transform: scale(0.9);
+        opacity: 0.8;
+    }
+    50% {
+        transform: scale(1.6);
+        opacity: 0;
+    }
+}
+
+.status-text {
+    font-weight: 600;
+    color: #9efcd0;
+}
+
+.status-divider {
+    color: var(--line);
+    font-size: 0.9rem;
+}
+
+.status-time {
+    color: var(--text-muted);
+    letter-spacing: 0.02em;
+}
+
+@media (max-width: 680px) {
+    .live-status-pill {
+        display: none;
+    }
 }
 
 .site-header nav {
@@ -204,7 +301,8 @@ section {
     color: var(--ink);
     text-decoration: none;
     font-size: 0.92rem;
-    font-family: var(--font-mono);
+    font-family: var(--font-sans);
+    font-weight: 500;
     padding: 0.4rem 0.75rem;
     border-radius: var(--radius);
     transition: all 0.2s ease;
@@ -402,6 +500,45 @@ section {
     font-weight: 600;
 }
 
+.copyable-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    cursor: pointer;
+    padding: 0.15rem 0.45rem;
+    border-radius: 4px;
+    background: rgba(0, 240, 255, 0.06);
+    border: 1px dashed rgba(0, 240, 255, 0.3);
+    color: var(--ink);
+    font-family: var(--font-mono);
+    font-size: 0.95rem;
+    transition: all 0.2s ease;
+}
+
+.copyable-badge:hover {
+    background: rgba(0, 240, 255, 0.15);
+    border-color: var(--accent);
+    color: var(--accent);
+    box-shadow: 0 0 10px rgba(0, 240, 255, 0.25);
+}
+
+.copyable-badge.copy-success {
+    background: rgba(0, 255, 136, 0.2);
+    border-color: #00ff88;
+    color: #00ff88;
+}
+
+.copy-icon {
+    font-size: 0.85em;
+    opacity: 0.7;
+    transition: transform 0.2s ease;
+}
+
+.copyable-badge:hover .copy-icon {
+    opacity: 1;
+    transform: scale(1.15);
+}
+
 .social-links {
     display: flex;
     gap: 0.5rem;
@@ -409,7 +546,9 @@ section {
 }
 
 .social-link {
-    display: inline-block;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
     font-size: 0.85rem;
     font-weight: 600;
     text-decoration: none;
@@ -418,7 +557,8 @@ section {
     border: 1px solid var(--line);
     border-radius: var(--radius);
     padding: 0.5rem 1.1rem;
-    transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    cursor: pointer;
+    transition: background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
 }
 
 .social-link:hover {
@@ -426,6 +566,14 @@ section {
     background-color: var(--accent);
     border-color: var(--accent);
     box-shadow: 0 0 12px rgba(0, 229, 255, 0.4);
+    transform: translateY(-1px);
+}
+
+.social-link.copy-success {
+    background-color: #00ff88;
+    border-color: #00ff88;
+    color: #05080c;
+    box-shadow: 0 0 14px rgba(0, 255, 136, 0.5);
 }
 
 .hero-photo {
@@ -1685,14 +1833,14 @@ section {
   margin: 0;
   padding: 1rem 1.5rem;
   border-radius: var(--radius);
-  box-shadow: 0 10px 25px rgba(28, 25, 23, 0.15);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.6), 0 0 20px rgba(0, 240, 255, 0.15);
   display: none;
   align-items: center;
   gap: 1rem;
-  transition: all 0.3s ease;
-  background-color: var(--paper);
+  transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  background-color: var(--surface);
   border: 1px solid var(--line);
-  color: inherit;
+  color: var(--ink);
   z-index: 9999;
 }
 
@@ -1841,3 +1989,19 @@ section {
 
 
 
+
+
+/* ==========================================================================
+   SCROLL REVEAL ANIMATION
+   ========================================================================== */
+
+.reveal-on-scroll {
+    opacity: 0;
+    transform: translateY(14px);
+    transition: opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1), transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.reveal-on-scroll.is-revealed {
+    opacity: 1;
+    transform: translateY(0);
+}

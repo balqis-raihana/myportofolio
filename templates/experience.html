@@ -52,17 +52,17 @@
 
             <!-- Loading State -->
             <div id="loading" class="empty-state hide">
-                <p>Memuat experiences...</p>
+                <p>Loading experiences...</p>
             </div>
 
             <!-- Error State -->
             <div id="error" class="empty-state hide">
-                <p>Gagal memuat data experiences. Silakan coba lagi.</p>
+                <p>Failed to load experiences. Please try again.</p>
             </div>
 
             <!-- Empty State -->
             <div id="empty" class="empty-state hide">
-                <p>Belum ada pengalaman yang ditambahkan atau ditemukan.</p>
+                <p>No experiences added or found yet.</p>
             </div>
 
             <!-- Container Timeline Vertikal via AJAX -->
@@ -144,17 +144,6 @@
             <a href="${editUrl}" class="button button-secondary">Edit</a>
         ` : '';
 
-        const starHtml = IS_AUTHENTICATED ? `
-            <button type="button" class="button button-star${exp.is_starred ? ' is-starred' : ''}" data-action="star" data-id="${escapeHtml(exp.id)}" title="${escapeHtml(exp.starred_by_names)}">
-                <span aria-hidden="true">★</span> ${exp.is_starred ? 'Unstar' : 'Star'}
-                <span class="star-count">${exp.star_count}</span>
-            </button>
-        ` : `
-            <a href="{% url 'main:login' %}" class="button button-star">
-                <span aria-hidden="true">★</span> Login to star (${exp.star_count})
-            </a>
-        `;
-
         const statusText = exp.is_ongoing ? "Ongoing" : (exp.ended_at ? new Date(exp.ended_at).toLocaleDateString(undefined, {month:'short', year:'numeric'}) + " (Completed)" : "Completed");
         const startedText = exp.started_at ? new Date(exp.started_at).toLocaleDateString(undefined, {month:'short', year:'numeric'}) : "";
         const companyHtml = exp.company ? `<p class="timeline-org">${escapeHtml(exp.company)}</p>` : '';
@@ -175,7 +164,6 @@
             ${thumbHtml}
 
             <div class="experience-card-actions" style="margin-top:1rem; display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
-                ${starHtml}
                 ${editHtml}
                 ${deleteHtml}
             </div>

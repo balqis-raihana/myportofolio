@@ -21,21 +21,28 @@
                 <dl class="meta-list">
                     <div class="meta-row">
                         <dt>NPM</dt>
-                        <dd>{{ npm }}</dd>
+                        <dd>
+                            <span class="copyable-badge" data-copy="{{ npm }}" data-copy-label="NPM"
+                                title="Click to copy NPM">
+                                {{ npm }} <span class="copy-icon" aria-hidden="true">&#x2398;</span>
+                            </span>
+                        </dd>
                     </div>
                     <div class="meta-row">
                         <dt>Program</dt>
                         <dd>{{ study_program }}</dd>
                     </div>
-                    <div class="meta-row">
-                        <dt>Sesi Terakhir Login</dt>
-                        <dd>{{ last_login }}</dd>
-                    </div>
                 </dl>
                 <div class="social-links">
-                    <a href="https://github.com/balqis-raihana" class="social-link">GitHub</a>
-                    <a href="https://linkedin.com/in/balqis-raihana/" class="social-link">LinkedIn</a>
-                    <a href="mailto:balqis.raihana@ui.ac.id" class="social-link">Email</a>
+                    <a href="https://github.com/balqis-raihana" class="social-link" target="_blank"
+                        rel="noopener">GitHub</a>
+                    <a href="https://linkedin.com/in/balqis-raihana/" class="social-link" target="_blank"
+                        rel="noopener">LinkedIn</a>
+                    <button type="button" class="social-link" data-copy="balqis.raihana@ui.ac.id"
+                        data-copy-label="Email Balqis" title="Click to copy email">
+                        <span>Email</span>
+                        <span class="copy-icon" aria-hidden="true">&#x2398;</span>
+                    </button>
                 </div>
             </div>
         </div>
@@ -48,14 +55,14 @@
 
             <div class="timeline education-timeline">
                 {% for edu in education_list %}
-                    <article class="timeline-item">
-                        <div class="timeline-marker"></div>
-                        <time class="timeline-date">{{ edu.period }}</time>
-                        <h3 class="timeline-role">{{ edu.institution }}</h3>
-                        <p class="timeline-org">{{ edu.degree }}</p>
-                    </article>
+                <article class="timeline-item">
+                    <div class="timeline-marker"></div>
+                    <time class="timeline-date">{{ edu.period }}</time>
+                    <h3 class="timeline-role">{{ edu.institution }}</h3>
+                    <p class="timeline-org">{{ edu.degree }}</p>
+                </article>
                 {% empty %}
-                    <p class="empty-state">No education history added yet.</p>
+                <p class="empty-state">No education history added yet.</p>
                 {% endfor %}
             </div>
         </div>
@@ -67,15 +74,15 @@
             <h2 class="section-title">Interests</h2>
             <div class="interests-grid">
                 {% for interest in interests_list %}
-                    <div class="interest-item">
-                        <h3>{{ interest.title }}</h3>
-                        <p>{{ interest.description }}</p>
-                    </div>
+                <div class="interest-item">
+                    <h3>{{ interest.title }}</h3>
+                    <p>{{ interest.description }}</p>
+                </div>
                 {% empty %}
-                    <p class="empty-state">No interests added yet.</p>
+                <p class="empty-state">No interests added yet.</p>
                 {% endfor %}
             </div>
         </div>
     </section>
 </main>
-{% endblock content %}
+{% endblock content %}

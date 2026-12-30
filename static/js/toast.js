@@ -27,10 +27,14 @@ function showToast(title, message, type = 'normal', duration = 3000) {
   clearTimeout(toastTimer);
 
   // Animasi muncul
-  if (!toastComponent.matches(':popover-open')) {
-    toastComponent.showPopover();
-    void toastComponent.offsetHeight; // paksa browser menghitung style agar transisi berjalan
+  if (typeof toastComponent.showPopover === 'function') {
+    if (!toastComponent.matches(':popover-open')) {
+      toastComponent.showPopover();
+    }
+  } else {
+    toastComponent.style.display = 'flex';
   }
+  void toastComponent.offsetHeight; // paksa browser menghitung style agar transisi berjalan
 
   toastComponent.classList.remove('toast-hidden');
   toastComponent.classList.add('toast-show');
@@ -39,6 +43,12 @@ function showToast(title, message, type = 'normal', duration = 3000) {
   toastTimer = setTimeout(() => {
     toastComponent.classList.remove('toast-show');
     toastComponent.classList.add('toast-hidden');
-    toastTimer = setTimeout(() => toastComponent.hidePopover(), 300);
+    toastTimer = setTimeout(() => {
+      if (typeof toastComponent.hidePopover === 'function' && toastComponent.matches(':popover-open')) {
+        toastComponent.hidePopover();
+      } else {
+        toastComponent.style.display = 'none';
+      }
+    }, 300);
   }, duration);
 }
